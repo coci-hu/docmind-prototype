@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocMind · 文档智能问答系统</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+:root {
+  --bg: #0d0f12;
+  --bg2: #13161b;
+  --bg3: #1a1e25;
+  --bg4: #21262f;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #4f8ef7;
+  --accent2: #7bb3ff;
+  --accent-dim: rgba(79,142,247,0.15);
+  --accent-dim2: rgba(79,142,247,0.08);
+  --teal: #2dd4bf;
+  --teal-dim: rgba(45,212,191,0.12);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245,158,11,0.12);
+  --green: #34d399;
+  --green-dim: rgba(52,211,153,0.12);
+  --red: #f87171;
+  --txt: #e8eaf0;
+  --txt2: #9099aa;
+  --txt3: #5a6272;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --sans: 'DM Sans', sans-serif;
+  --serif: 'Noto Serif SC', serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.shell {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0;
+}
+
+.logo {
+  padding: 0 20px 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
+.logo-mark {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--txt);
+  letter-spacing: -0.3px;
+}
+
+.logo-mark span {
+  color: var(--accent2);
+}
+
+.logo-sub {
+  font-size: 11px;
+  color: var(--txt3);
+  margin-top: 2px;
+  letter-spacing: 0.5px;
+}
+
+.nav-section {
+  padding: 0 12px;
+  margin-bottom: 4px;
+}
+
+.nav-label {
+  font-size: 10px;
+  color: var(--txt3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 8px 8px 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--txt2);
+  font-size: 13.5px;
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.nav-item:hover { background: var(--bg3); color: var(--txt); }
+.nav-item.active { background: var(--accent-dim); color: var(--accent2); }
+.nav-item .ti { font-size: 16px; flex-shrink: 0; }
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--bg4);
+  color: var(--txt3);
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 20px;
+}
+
+.nav-item.active .nav-badge {
+  background: var(--accent-dim2);
+  color: var(--accent2);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.user-card:hover { background: var(--bg3); }
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--teal));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.user-name { font-size: 13px; color: var(--txt); font-weight: 500; }
+.user-role { font-size: 11px; color: var(--txt3); }
+
+/* ── Main content ── */
+.main {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Pages ── */
+.page { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+.page.active { display: flex; }
+
+/* ── Top bar ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  height: 56px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg2);
+}
+
+.topbar-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--txt);
+}
+
+.topbar-sub {
+  font-size: 13px;
+  color: var(--txt3);
+}
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: var(--sans);
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--txt2);
+  border: 1px solid var(--border2);
+}
+.btn-ghost:hover { background: var(--bg3); color: var(--txt); }
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: #3a7de8; }
+
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+/* ── PAGE 1: 上传 ── */
+.upload-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 28px;
+}
+
+.upload-zone {
+  border: 1.5px dashed var(--border2);
+  border-radius: var(--radius-lg);
+  background: var(--bg2);
+  padding: 52px 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 24px;
+}
+
+.upload-zone:hover, .upload-zone.drag {
+  border-color: var(--accent);
+  background: var(--accent-dim2);
+}
+
+.upload-icon {
+  font-size: 44px;
+  color: var(--accent);
+  margin-bottom: 12px;
+  display: block;
+}
+
+.upload-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--txt);
+  margin-bottom: 6px;
+}
+
+.upload-hint {
+  font-size: 13px;
+  color: var(--txt3);
+}
+
+.upload-hint span {
+  color: var(--accent2);
+  cursor: pointer;
+}
+
+.file-constraints {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.constraint-tag {
+  font-size: 11px;
+  color: var(--txt3);
+  background: var(--bg3);
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--txt2);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.file-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.15s;
+}
+.file-card:hover { border-color: var(--border2); }
+
+.file-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--accent-dim);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent2);
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.file-info { flex: 1; min-width: 0; }
+.file-name { font-size: 13.5px; font-weight: 500; color: var(--txt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-meta { font-size: 12px; color: var(--txt3); margin-top: 2px; }
+
+.progress-wrap { margin-top: 6px; }
+.progress-bar-bg {
+  height: 3px;
+  background: var(--bg4);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+
+.status-badge {
+  font-size: 11.5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.status-done { background: var(--green-dim); color: var(--green); }
+.status-processing { background: var(--amber-dim); color: var(--amber); }
+.status-error { background: rgba(248,113,113,0.1); color: var(--red); }
+.status-queue { background: var(--bg4); color: var(--txt3); }
+
+.pipeline-steps {
+  display: flex;
+  gap: 0;
+  margin-top: 20px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.pipe-step {
+  flex: 1;
+  padding: 14px 16px;
+  position: relative;
+}
+
+.pipe-step + .pipe-step {
+  border-left: 1px solid var(--border);
+}
+
+.pipe-step-num {
+  font-size: 10px;
+  color: var(--txt3);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.pipe-step-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--txt);
+  margin-bottom: 2px;
+}
+
+.pipe-step-detail {
+  font-size: 11.5px;
+  color: var(--txt3);
+}
+
+.pipe-step.done .pipe-step-name { color: var(--green); }
+.pipe-step.active .pipe-step-name { color: var(--amber); }
+.pipe-step.active { background: var(--bg3); }
+
+/* ── PAGE 2: 知识库 ── */
+.kb-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 28px;
+}
+
+.kb-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.stat-label {
+  font-size: 11.5px;
+  color: var(--txt3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--txt);
+  font-family: var(--mono);
+  line-height: 1;
+}
+
+.stat-value.accent { color: var(--accent2); }
+.stat-value.green { color: var(--green); }
+.stat-value.teal { color: var(--teal); }
+
+.doc-table {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.doc-table-header {
+  display: grid;
+  grid-template-columns: 2fr 80px 100px 90px 90px 80px;
+  gap: 0;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg3);
+}
+
+.th {
+  font-size: 11.5px;
+  color: var(--txt3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.doc-row {
+  display: grid;
+  grid-template-columns: 2fr 80px 100px 90px 90px 80px;
+  gap: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+  transition: background 0.1s;
+  cursor: pointer;
+}
+.doc-row:last-child { border-bottom: none; }
+.doc-row:hover { background: var(--bg3); }
+
+.doc-name-wrap { display: flex; align-items: center; gap: 10px; }
+.doc-icon-sm {
+  width: 28px; height: 28px;
+  background: var(--accent-dim);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent2);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.doc-title { font-size: 13px; font-weight: 500; color: var(--txt); }
+.doc-sub { font-size: 11px; color: var(--txt3); }
+
+.td { font-size: 13px; color: var(--txt2); }
+
+/* ── PAGE 3: 问答 ── */
+.qa-layout {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.qa-chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid var(--border);
+}
+
+.chat-history {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.chat-msg {
+  display: flex;
+  gap: 12px;
+  max-width: 680px;
+}
+
+.chat-msg.user { flex-direction: row-reverse; align-self: flex-end; }
+
+.msg-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.msg-avatar.ai {
+  background: var(--accent-dim);
+  color: var(--accent2);
+  border: 1px solid var(--accent-dim);
+}
+
+.msg-avatar.human {
+  background: var(--teal-dim);
+  color: var(--teal);
+  border: 1px solid rgba(45,212,191,0.2);
+}
+
+.msg-content { flex: 1; min-width: 0; }
+
+.msg-bubble {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.msg-bubble.ai {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--txt);
+  border-radius: 4px 12px 12px 12px;
+}
+
+.msg-bubble.human {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 12px 4px 12px 12px;
+}
+
+.msg-time {
+  font-size: 11px;
+  color: var(--txt3);
+  margin-top: 4px;
+  padding: 0 4px;
+}
+.chat-msg.user .msg-time { text-align: right; }
+
+.sources-chip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.source-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  padding: 3px 9px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  color: var(--txt2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.source-tag:hover { background: var(--accent-dim); border-color: var(--accent); color: var(--accent2); }
+.source-tag .ti { font-size: 13px; }
+
+.answer-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 0 4px;
+}
+
+.meta-tag {
+  font-size: 11px;
+  color: var(--txt3);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.meta-tag .ti { font-size: 13px; }
+
+.chat-input-area {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+}
+
+.doc-selector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.doc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  padding: 4px 10px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  color: var(--txt2);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.doc-chip.selected { background: var(--accent-dim); border-color: var(--accent); color: var(--accent2); }
+.doc-chip .ti { font-size: 13px; }
+
+.input-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.chat-textarea {
+  flex: 1;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-family: var(--sans);
+  color: var(--txt);
+  resize: none;
+  min-height: 42px;
+  max-height: 120px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.chat-textarea:focus { border-color: var(--accent); }
+.chat-textarea::placeholder { color: var(--txt3); }
+
+.send-btn {
+  width: 42px;
+  height: 42px;
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.send-btn:hover { background: #3a7de8; transform: scale(1.04); }
+.send-btn:active { transform: scale(0.96); }
+
+/* ── Right panel: sources ── */
+.qa-panel {
+  width: 280px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.panel-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+  flex-shrink: 0;
+}
+
+.panel-tab {
+  flex: 1;
+  padding: 14px 8px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--txt3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+.panel-tab.active { color: var(--accent2); border-bottom-color: var(--accent); }
+
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.source-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.source-card:hover { border-color: var(--border2); }
+.source-card.highlighted { border-color: var(--accent); background: var(--accent-dim2); }
+
+.source-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.src-file { font-size: 12px; font-weight: 500; color: var(--txt); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.src-page { font-size: 11px; color: var(--accent2); background: var(--accent-dim); padding: 2px 7px; border-radius: 20px; flex-shrink: 0; }
+.src-score {
+  font-size: 11px;
+  color: var(--green);
+  background: var(--green-dim);
+  padding: 2px 7px;
+  border-radius: 20px;
+  flex-shrink: 0;
+  font-family: var(--mono);
+}
+
+.src-excerpt {
+  font-size: 12px;
+  color: var(--txt2);
+  line-height: 1.6;
+  border-left: 2px solid var(--border2);
+  padding-left: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.src-excerpt mark {
+  background: rgba(79,142,247,0.25);
+  color: var(--accent2);
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+/* ── PAGE 4: 架构 ── */
+.arch-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 32px;
+}
+
+.arch-hero {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.arch-title {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--txt);
+  margin-bottom: 8px;
+}
+
+.arch-desc {
+  font-size: 14px;
+  color: var(--txt2);
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.flow-diagram {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.flow-node {
+  flex: 1;
+  padding: 20px 16px;
+  position: relative;
+  text-align: center;
+}
+
+.flow-node + .flow-node {
+  border-left: 1px solid var(--border);
+}
+
+.flow-node-icon {
+  font-size: 26px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.flow-node-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--txt);
+  margin-bottom: 4px;
+}
+
+.flow-node-tech {
+  font-size: 11px;
+  color: var(--txt3);
+  font-family: var(--mono);
+}
+
+.flow-arrow {
+  font-size: 16px;
+  color: var(--txt3);
+  padding: 0 8px;
+  flex-shrink: 0;
+}
+
+.flow-node.accent-node { background: var(--accent-dim2); }
+.flow-node.accent-node .flow-node-icon { color: var(--accent2); }
+.flow-node.teal-node { background: var(--teal-dim); }
+.flow-node.teal-node .flow-node-icon { color: var(--teal); }
+.flow-node.amber-node { background: var(--amber-dim); }
+.flow-node.amber-node .flow-node-icon { color: var(--amber); }
+
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.tech-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  transition: border-color 0.15s;
+}
+.tech-card:hover { border-color: var(--border2); }
+
+.tech-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.tech-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tech-name { font-size: 13.5px; font-weight: 500; color: var(--txt); }
+
+.tech-desc {
+  font-size: 12.5px;
+  color: var(--txt2);
+  line-height: 1.6;
+}
+
+.tech-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.tech-tag {
+  font-size: 11px;
+  font-family: var(--mono);
+  background: var(--bg4);
+  color: var(--txt3);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+.langgraph-flow {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.lg-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--txt2);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+}
+
+.lg-nodes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.lg-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.lg-node-box {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+
+.lg-node-box.start { background: var(--bg4); color: var(--txt2); border: 1px solid var(--border2); }
+.lg-node-box.retrieve { background: var(--accent-dim); color: var(--accent2); border: 1px solid rgba(79,142,247,0.3); }
+.lg-node-box.grade { background: var(--teal-dim); color: var(--teal); border: 1px solid rgba(45,212,191,0.3); }
+.lg-node-box.generate { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+.lg-node-box.end { background: var(--green-dim); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
+
+.lg-node-label { font-size: 11px; color: var(--txt3); }
+
+.lg-arrow { font-size: 18px; color: var(--txt3); line-height: 1; }
+
+.lg-edge-label {
+  font-size: 11px;
+  color: var(--teal);
+  font-style: italic;
+  background: var(--teal-dim);
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin-top: -2px;
+}
+
+/* ── Typing indicator ── */
+.typing-dots {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 4px 0;
+}
+.typing-dot {
+  width: 6px; height: 6px;
+  background: var(--txt3);
+  border-radius: 50%;
+  animation: typingBounce 1.2s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+
+/* ── Tooltip ── */
+.tooltip-wrap { position: relative; display: inline-block; }
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg4);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--txt);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 100;
+}
+.tooltip-wrap:hover .tooltip { opacity: 1; }
+
+/* ── Empty state ── */
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--txt3);
+  padding: 40px;
+}
+
+.empty-icon { font-size: 40px; margin-bottom: 4px; }
+.empty-title { font-size: 15px; color: var(--txt2); font-weight: 500; }
+.empty-desc { font-size: 13px; text-align: center; max-width: 240px; }
+
+.suggestion-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.suggestion-pill {
+  font-size: 12.5px;
+  padding: 6px 14px;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  color: var(--txt2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.suggestion-pill:hover { background: var(--accent-dim); border-color: var(--accent); color: var(--accent2); }
+
+/* responsive */
+@media (max-width: 900px) {
+  .kb-stats { grid-template-columns: repeat(2,1fr); }
+  .tech-grid { grid-template-columns: repeat(2,1fr); }
+  .qa-panel { display: none; }
+}
+
+.dot-green { background: var(--green); }
+.dot-accent { background: var(--accent); }
+.dot-teal { background: var(--teal); }
+.dot-amber { background: var(--amber); }
+.dot-red { background: var(--red); }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">Doc<span>Mind</span></div>
+      <div class="logo-sub">智能文档问答系统</div>
+    </div>
+
+    <nav class="nav-section">
+      <div class="nav-label">功能</div>
+      <div class="nav-item" onclick="goPage('upload')">
+        <i class="ti ti-upload" aria-hidden="true"></i>
+        文档上传
+      </div>
+      <div class="nav-item" onclick="goPage('kb')">
+        <i class="ti ti-database" aria-hidden="true"></i>
+        知识库
+        <span class="nav-badge">4</span>
+      </div>
+      <div class="nav-item active" onclick="goPage('qa')">
+        <i class="ti ti-message-circle-2" aria-hidden="true"></i>
+        智能问答
+      </div>
+    </nav>
+
+    <nav class="nav-section" style="margin-top:8px">
+      <div class="nav-label">系统</div>
+      <div class="nav-item" onclick="goPage('arch')">
+        <i class="ti ti-sitemap" aria-hidden="true"></i>
+        系统架构
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar">胡</div>
+        <div>
+          <div class="user-name">胡可怡</div>
+          <div class="user-role">后端开发实习</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <!-- ─── PAGE: 上传 ─── -->
+    <div class="page" id="page-upload">
+      <div class="topbar">
+        <i class="ti ti-upload" style="font-size:18px;color:var(--accent2)" aria-hidden="true"></i>
+        <span class="topbar-title">文档上传</span>
+        <span class="topbar-sub">· 支持 PDF / Word / TXT，最大 50MB</span>
+        <div class="topbar-right">
+          <button class="btn btn-primary" onclick="simulateUpload()">
+            <i class="ti ti-plus" aria-hidden="true"></i>选择文件
+          </button>
+        </div>
+      </div>
+      <div class="upload-body">
+
+        <div class="upload-zone" id="dropzone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" onclick="simulateUpload()">
+          <i class="ti ti-cloud-upload upload-icon" aria-hidden="true"></i>
+          <div class="upload-title">拖放 PDF 文件到此处</div>
+          <div class="upload-hint">或 <span>点击选择文件</span> 进行上传</div>
+          <div class="file-constraints">
+            <span class="constraint-tag">PDF / DOCX / TXT</span>
+            <span class="constraint-tag">最大 50 MB</span>
+            <span class="constraint-tag">批量上传</span>
+          </div>
+        </div>
+
+        <!-- 处理流程说明 -->
+        <div style="margin-bottom:20px">
+          <div class="section-title">处理流程</div>
+          <div class="pipeline-steps">
+            <div class="pipe-step done">
+              <div class="pipe-step-num">01</div>
+              <div class="pipe-step-name"><i class="ti ti-check" style="font-size:12px;margin-right:4px" aria-hidden="true"></i>PDF 解析</div>
+              <div class="pipe-step-detail">LangChain PyPDFLoader</div>
+            </div>
+            <div class="pipe-step done">
+              <div class="pipe-step-num">02</div>
+              <div class="pipe-step-name"><i class="ti ti-check" style="font-size:12px;margin-right:4px" aria-hidden="true"></i>文本切分</div>
+              <div class="pipe-step-detail">RecursiveCharacterSplitter</div>
+            </div>
+            <div class="pipe-step active">
+              <div class="pipe-step-num">03</div>
+              <div class="pipe-step-name">向量化</div>
+              <div class="pipe-step-detail">Embedding → FAISS Index</div>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-step-num">04</div>
+              <div class="pipe-step-name">入库完成</div>
+              <div class="pipe-step-detail">可开始检索问答</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 文件列表 -->
+        <div>
+          <div class="section-title">已上传文件</div>
+          <div class="file-list" id="file-list">
+
+            <div class="file-card">
+              <div class="file-icon"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></div>
+              <div class="file-info">
+                <div class="file-name">LangChain官方文档_v0.3.pdf</div>
+                <div class="file-meta">2.4 MB · 142 页 · 2024-12-01</div>
+              </div>
+              <span class="status-badge status-done">已就绪</span>
+            </div>
+
+            <div class="file-card">
+              <div class="file-icon"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></div>
+              <div class="file-info">
+                <div class="file-name">RAG技术综述_2024.pdf</div>
+                <div class="file-meta">1.8 MB · 89 页 · 2024-11-28</div>
+              </div>
+              <span class="status-badge status-done">已就绪</span>
+            </div>
+
+            <div class="file-card" id="processing-card">
+              <div class="file-icon"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></div>
+              <div class="file-info">
+                <div class="file-name">深度学习基础教程.pdf</div>
+                <div class="file-meta">5.1 MB · 214 页</div>
+                <div class="progress-wrap">
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                    <span style="font-size:11px;color:var(--txt3)">向量化中...</span>
+                    <span style="font-size:11px;color:var(--amber)" id="prog-text">67%</span>
+                  </div>
+                  <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="prog-bar" style="width:67%;background:var(--amber)"></div>
+                  </div>
+                </div>
+              </div>
+              <span class="status-badge status-processing">处理中</span>
+            </div>
+
+            <div class="file-card">
+              <div class="file-icon"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></div>
+              <div class="file-info">
+                <div class="file-name">操作系统概念第十版.pdf</div>
+                <div class="file-meta">8.7 MB · 432 页 · 2024-11-15</div>
+              </div>
+              <span class="status-badge status-done">已就绪</span>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ─── PAGE: 知识库 ─── -->
+    <div class="page" id="page-kb">
+      <div class="topbar">
+        <i class="ti ti-database" style="font-size:18px;color:var(--teal)" aria-hidden="true"></i>
+        <span class="topbar-title">知识库管理</span>
+        <div class="topbar-right">
+          <button class="btn btn-ghost btn-sm">
+            <i class="ti ti-refresh" aria-hidden="true"></i>重新索引
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="goPage('upload')">
+            <i class="ti ti-plus" aria-hidden="true"></i>添加文档
+          </button>
+        </div>
+      </div>
+      <div class="kb-body">
+        <div class="kb-stats">
+          <div class="stat-card">
+            <div class="stat-label">文档总数</div>
+            <div class="stat-value accent">4</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">文本块数</div>
+            <div class="stat-value teal">2,847</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">向量维度</div>
+            <div class="stat-value" style="color:var(--amber)">1,536</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">问答总次数</div>
+            <div class="stat-value green">128</div>
+          </div>
+        </div>
+
+        <div class="doc-table">
+          <div class="doc-table-header">
+            <div class="th">文档名称</div>
+            <div class="th">大小</div>
+            <div class="th">文本块</div>
+            <div class="th">问答次数</div>
+            <div class="th">状态</div>
+            <div class="th">操作</div>
+          </div>
+
+          <div class="doc-row" onclick="goPage('qa')">
+            <div class="doc-name-wrap">
+              <div class="doc-icon-sm"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></div>
+              <div>
+                <div class="doc-title">LangChain官方文档_v0.3.pdf</div>
+                <div class="doc-sub">上传于 2024-12-01</div>
+              </div>
+            </div>
+            <div class="td">2.4 MB</div>
+            <div class="td">892</div>
+            <div class="td">64</div>
+            <div class="td"><span class="status-badge status-done">已就绪</span></div>
+            <div class="td">
+              <button class="btn btn-ghost btn-sm" style="padding:4px 8px">
+                <i class="ti ti-dots" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="doc-row">
+            <div class="doc-name-wrap">
+              <div class="doc-icon-sm"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></div>
+              <div>
+                <div class="doc-title">RAG技术综述_2024.pdf</div>
+                <div class="doc-sub">上传于 2024-11-28</div>
+              </div>
+            </div>
+            <div class="td">1.8 MB</div>
+            <div class="td">543</div>
+            <div class="td">37</div>
+            <div class="td"><span class="status-badge status-done">已就绪</span></div>
+            <div class="td">
+              <button class="btn btn-ghost btn-sm" style="padding:4px 8px">
+                <i class="ti ti-dots" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="doc-row">
+            <div class="doc-name-wrap">
+              <div class="doc-icon-sm" style="background:var(--amber-dim);color:var(--amber)"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></div>
+              <div>
+                <div class="doc-title">深度学习基础教程.pdf</div>
+                <div class="doc-sub">上传于 2024-12-03</div>
+              </div>
+            </div>
+            <div class="td">5.1 MB</div>
+            <div class="td">—</div>
+            <div class="td">—</div>
+            <div class="td"><span class="status-badge status-processing">处理中</span></div>
+            <div class="td">
+              <button class="btn btn-ghost btn-sm" style="padding:4px 8px">
+                <i class="ti ti-dots" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="doc-row">
+            <div class="doc-name-wrap">
+              <div class="doc-icon-sm"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></div>
+              <div>
+                <div class="doc-title">操作系统概念第十版.pdf</div>
+                <div class="doc-sub">上传于 2024-11-15</div>
+              </div>
+            </div>
+            <div class="td">8.7 MB</div>
+            <div class="td">1,412</div>
+            <div class="td">27</div>
+            <div class="td"><span class="status-badge status-done">已就绪</span></div>
+            <div class="td">
+              <button class="btn btn-ghost btn-sm" style="padding:4px 8px">
+                <i class="ti ti-dots" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PAGE: 问答 ─── -->
+    <div class="page active" id="page-qa">
+      <div class="topbar">
+        <i class="ti ti-message-circle-2" style="font-size:18px;color:var(--accent2)" aria-hidden="true"></i>
+        <span class="topbar-title">智能问答</span>
+        <span class="topbar-sub">· RAG 增强生成</span>
+        <div class="topbar-right">
+          <div class="tooltip-wrap">
+            <button class="btn btn-ghost btn-sm">
+              <i class="ti ti-adjustments" aria-hidden="true"></i>参数
+            </button>
+            <span class="tooltip">调整检索 Top-K、Temperature</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="clearChat()">
+            <i class="ti ti-eraser" aria-hidden="true"></i>清空
+          </button>
+        </div>
+      </div>
+
+      <div class="qa-layout">
+        <!-- 聊天区 -->
+        <div class="qa-chat">
+          <div class="chat-history" id="chat-history">
+
+            <!-- 欢迎消息 -->
+            <div class="chat-msg" id="welcome-msg">
+              <div class="msg-avatar ai"><i class="ti ti-robot" aria-hidden="true"></i></div>
+              <div class="msg-content">
+                <div class="msg-bubble ai">
+                  您好！我是 <strong>DocMind</strong> 智能问答助手。<br><br>
+                  已载入 <strong>4 份文档</strong>，请选择要查询的文档范围，然后输入您的问题。我会基于文档内容进行检索并给出精准回答，同时提供来源引用。
+                </div>
+                <div class="msg-time">今天 14:32</div>
+              </div>
+            </div>
+
+            <!-- 示例对话 -->
+            <div class="chat-msg user">
+              <div class="msg-avatar human">胡</div>
+              <div class="msg-content">
+                <div class="msg-bubble human">LangChain 中 RecursiveCharacterTextSplitter 的 chunk_overlap 参数有什么作用？</div>
+                <div class="msg-time">14:33</div>
+              </div>
+            </div>
+
+            <div class="chat-msg" id="ai-reply-1">
+              <div class="msg-avatar ai"><i class="ti ti-robot" aria-hidden="true"></i></div>
+              <div class="msg-content">
+                <div class="msg-bubble ai">
+                  <strong>chunk_overlap</strong> 参数控制相邻文本块之间的重叠字符数，主要有以下作用：<br><br>
+                  <strong>① 防止语义截断</strong><br>
+                  当一段连贯语义跨越两个 chunk 的边界时，重叠确保关键上下文不会丢失。例如 chunk_overlap=200 意味着前一块的最后 200 个字符会出现在下一块的开头。<br><br>
+                  <strong>② 提升检索召回率</strong><br>
+                  在 FAISS 检索时，重叠区域的存在使得边界处的问题更容易被多个相关 chunk 覆盖，减少漏召。<br><br>
+                  <strong>③ 典型配置建议</strong><br>
+                  通常设置为 chunk_size 的 10%–20%，如 chunk_size=1000 时建议 chunk_overlap=100~200。
+                </div>
+                <div class="sources-chip">
+                  <span class="source-tag" onclick="highlightSource(0)"><i class="ti ti-file-type-pdf" aria-hidden="true"></i>LangChain官方文档 · P.47</span>
+                  <span class="source-tag" onclick="highlightSource(1)"><i class="ti ti-file-type-pdf" aria-hidden="true"></i>RAG技术综述 · P.12</span>
+                </div>
+                <div class="answer-meta">
+                  <span class="meta-tag"><i class="ti ti-clock" aria-hidden="true"></i>1.2s</span>
+                  <span class="meta-tag"><i class="ti ti-stack-2" aria-hidden="true"></i>检索 3 块</span>
+                  <span class="meta-tag" style="color:var(--green)"><i class="ti ti-check" aria-hidden="true"></i>高置信度</span>
+                </div>
+                <div class="msg-time">14:33</div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 输入区 -->
+          <div class="chat-input-area">
+            <div class="doc-selector">
+              <span style="font-size:12px;color:var(--txt3);align-self:center;margin-right:2px">范围：</span>
+              <span class="doc-chip selected" onclick="toggleChip(this)">
+                <i class="ti ti-file" aria-hidden="true"></i>LangChain文档
+              </span>
+              <span class="doc-chip selected" onclick="toggleChip(this)">
+                <i class="ti ti-file" aria-hidden="true"></i>RAG综述
+              </span>
+              <span class="doc-chip" onclick="toggleChip(this)">
+                <i class="ti ti-file" aria-hidden="true"></i>深度学习
+              </span>
+              <span class="doc-chip selected" onclick="toggleChip(this)">
+                <i class="ti ti-file" aria-hidden="true"></i>操作系统
+              </span>
+            </div>
+            <div class="input-row">
+              <textarea class="chat-textarea" id="chat-input" rows="1" placeholder="输入问题，按 Enter 发送..."
+                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+                oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+              <button class="send-btn" onclick="sendMessage()" aria-label="发送">
+                <i class="ti ti-send" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧来源面板 -->
+        <div class="qa-panel">
+          <div class="panel-tabs">
+            <div class="panel-tab active" onclick="switchTab(this,'sources')">检索来源</div>
+            <div class="panel-tab" onclick="switchTab(this,'history')">历史记录</div>
+          </div>
+          <div class="panel-body" id="panel-sources">
+
+            <div style="font-size:12px;color:var(--txt3);margin-bottom:12px">最近一次检索 · Top 3 相关块</div>
+
+            <div class="source-card highlighted" id="src0">
+              <div class="source-card-header">
+                <div class="src-file">LangChain官方文档_v0.3.pdf</div>
+                <span class="src-page">P.47</span>
+                <span class="src-score">0.92</span>
+              </div>
+              <div class="src-excerpt">
+                <mark>chunk_overlap</mark> 参数定义了相邻文本块之间共享的字符数量。在文档切分场景中，适当的 overlap 能有效避免关键语义信息在切分边界处...
+              </div>
+            </div>
+
+            <div class="source-card" id="src1">
+              <div class="source-card-header">
+                <div class="src-file">RAG技术综述_2024.pdf</div>
+                <span class="src-page">P.12</span>
+                <span class="src-score">0.87</span>
+              </div>
+              <div class="src-excerpt">
+                文本切分策略对 RAG 系统最终性能影响显著。实验表明，<mark>chunk_overlap</mark> 设置为 chunk_size 的 15% 时检索召回率最高...
+              </div>
+            </div>
+
+            <div class="source-card" id="src2">
+              <div class="source-card-header">
+                <div class="src-file">LangChain官方文档_v0.3.pdf</div>
+                <span class="src-page">P.51</span>
+                <span class="src-score">0.79</span>
+              </div>
+              <div class="src-excerpt">
+                RecursiveCharacterTextSplitter 是 LangChain 推荐的通用文本切分器，依次尝试 ["\n\n", "\n", " ", ""] 作为分隔符，确保语义完整性...
+              </div>
+            </div>
+
+          </div>
+
+          <div class="panel-body" id="panel-history" style="display:none">
+            <div style="font-size:12px;color:var(--txt3);margin-bottom:12px">最近问答记录</div>
+            <div style="display:flex;flex-direction:column;gap:8px" id="history-list">
+              <div class="source-card" style="cursor:pointer">
+                <div style="font-size:12.5px;color:var(--txt);margin-bottom:4px">chunk_overlap 参数的作用？</div>
+                <div style="font-size:11px;color:var(--txt3)">今天 14:33 · LangChain文档 + RAG综述</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PAGE: 架构 ─── -->
+    <div class="page" id="page-arch">
+      <div class="topbar">
+        <i class="ti ti-sitemap" style="font-size:18px;color:var(--teal)" aria-hidden="true"></i>
+        <span class="topbar-title">系统架构</span>
+        <span class="topbar-sub">· LangChain + LangGraph + FAISS</span>
+      </div>
+      <div class="arch-body">
+
+        <div class="arch-hero">
+          <div class="arch-title">文档智能问答系统 — 技术架构</div>
+          <div class="arch-desc">基于 RAG（检索增强生成）方案，通过 LangGraph 对问答流程进行状态图拆分，提升系统可扩展性</div>
+        </div>
+
+        <!-- RAG 主流程 -->
+        <div style="margin-bottom:16px"><div class="section-title">RAG 核心流程</div></div>
+        <div class="flow-diagram" style="margin-bottom:24px">
+          <div class="flow-node accent-node">
+            <i class="ti ti-upload flow-node-icon" aria-hidden="true"></i>
+            <div class="flow-node-label">文档上传</div>
+            <div class="flow-node-tech">PDF / DOCX</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node accent-node">
+            <i class="ti ti-scissors flow-node-icon" aria-hidden="true"></i>
+            <div class="flow-node-label">文本切分</div>
+            <div class="flow-node-tech">RecursiveCharacterSplitter</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node teal-node">
+            <i class="ti ti-vector flow-node-icon" aria-hidden="true"></i>
+            <div class="flow-node-label">向量化</div>
+            <div class="flow-node-tech">Embedding Model</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node teal-node">
+            <i class="ti ti-database flow-node-icon" aria-hidden="true"></i>
+            <div class="flow-node-label">向量存储</div>
+            <div class="flow-node-tech">FAISS Index</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node amber-node">
+            <i class="ti ti-search flow-node-icon" aria-hidden="true"></i>
+            <div class="flow-node-label">语义检索</div>
+            <div class="flow-node-tech">Top-K Similarity</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node amber-node">
+            <i class="ti ti-sparkles flow-node-icon" aria-hidden="true"></i>
+            <div class="flow-node-label">LLM 生成</div>
+            <div class="flow-node-tech">Prompt + LLM API</div>
+          </div>
+        </div>
+
+        <!-- LangGraph 状态机 -->
+        <div style="margin-bottom:16px"><div class="section-title">LangGraph 问答工作流</div></div>
+        <div class="langgraph-flow" style="margin-bottom:24px">
+          <div class="lg-nodes">
+            <div class="lg-node">
+              <div class="lg-node-box start">__start__</div>
+              <div class="lg-node-label">入口</div>
+            </div>
+            <div class="lg-arrow">→</div>
+            <div class="lg-node">
+              <div class="lg-node-box retrieve">retrieve</div>
+              <div class="lg-node-label">FAISS 检索</div>
+            </div>
+            <div class="lg-arrow">→</div>
+            <div class="lg-node">
+              <div class="lg-node-box grade">grade_docs</div>
+              <div class="lg-node-label">相关性评分</div>
+            </div>
+            <div class="lg-arrow" style="display:flex;flex-direction:column;align-items:center;gap:4px">
+              <span style="font-size:11px;color:var(--green)">相关</span>
+              <span>→</span>
+            </div>
+            <div class="lg-node">
+              <div class="lg-node-box generate">generate</div>
+              <div class="lg-node-label">LLM 生成</div>
+            </div>
+            <div class="lg-arrow">→</div>
+            <div class="lg-node">
+              <div class="lg-node-box end">__end__</div>
+              <div class="lg-node-label">输出</div>
+            </div>
+          </div>
+          <div style="margin-top:14px;font-size:12px;color:var(--txt3);text-align:center;border-top:1px solid var(--border);padding-top:12px">
+            grade_docs 节点评分不足时 → 重写 Query 后重新检索（条件边）
+          </div>
+        </div>
+
+        <!-- 技术栈详情 -->
+        <div style="margin-bottom:16px"><div class="section-title">技术栈详情</div></div>
+        <div class="tech-grid">
+          <div class="tech-card">
+            <div class="tech-card-header">
+              <div class="tech-dot dot-accent"></div>
+              <div class="tech-name">LangChain</div>
+            </div>
+            <div class="tech-desc">文档解析（PyPDFLoader）、文本切分、Retriever 封装、Prompt Template 管理，是系统核心编排框架。</div>
+            <div class="tech-tags">
+              <span class="tech-tag">PyPDFLoader</span>
+              <span class="tech-tag">RecursiveCharacterSplitter</span>
+              <span class="tech-tag">PromptTemplate</span>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-card-header">
+              <div class="tech-dot dot-teal"></div>
+              <div class="tech-name">LangGraph</div>
+            </div>
+            <div class="tech-desc">将问答流程拆分为有向状态图（retrieve → grade → generate），支持条件边与循环，提升系统结构清晰度。</div>
+            <div class="tech-tags">
+              <span class="tech-tag">StateGraph</span>
+              <span class="tech-tag">Conditional Edges</span>
+              <span class="tech-tag">Agent Loop</span>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-card-header">
+              <div class="tech-dot" style="background:var(--amber)"></div>
+              <div class="tech-name">FAISS</div>
+            </div>
+            <div class="tech-desc">Meta 开源向量检索库，本地化部署，支持高维向量的快速近似最近邻搜索，无需外部服务。</div>
+            <div class="tech-tags">
+              <span class="tech-tag">IndexFlatL2</span>
+              <span class="tech-tag">Top-K Search</span>
+              <span class="tech-tag">本地持久化</span>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-card-header">
+              <div class="tech-dot dot-green"></div>
+              <div class="tech-name">LLM API</div>
+            </div>
+            <div class="tech-desc">接入大语言模型生成接口，配合优化后的 Prompt（总结 + 分点结构）提升输出可读性。</div>
+            <div class="tech-tags">
+              <span class="tech-tag">Chat API</span>
+              <span class="tech-tag">Streaming</span>
+              <span class="tech-tag">Prompt Tuning</span>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-card-header">
+              <div class="tech-dot" style="background:#61dafb"></div>
+              <div class="tech-name">React 前端</div>
+            </div>
+            <div class="tech-desc">单页应用，实现文档上传、对话界面、来源溯源可视化。通过 REST API 与 Python 后端联调。</div>
+            <div class="tech-tags">
+              <span class="tech-tag">React</span>
+              <span class="tech-tag">Axios</span>
+              <span class="tech-tag">SSE 流式输出</span>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-card-header">
+              <div class="tech-dot" style="background:#3776ab"></div>
+              <div class="tech-name">Python 后端</div>
+            </div>
+            <div class="tech-desc">FastAPI 提供 REST 接口，负责 PDF 处理流水线、FAISS 索引管理及 LangGraph 工作流调度。</div>
+            <div class="tech-tags">
+              <span class="tech-tag">FastAPI</span>
+              <span class="tech-tag">Python 3.11</span>
+              <span class="tech-tag">Uvicorn</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const pages = ['upload','kb','qa','arch'];
+
+function goPage(name) {
+  pages.forEach(p => {
+    document.getElementById('page-'+p).classList.remove('active');
+  });
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const map = {upload:0,kb:1,qa:2,arch:3};
+  document.querySelectorAll('.nav-item')[map[name]]?.classList.add('active');
+}
+
+function toggleChip(el) {
+  el.classList.toggle('selected');
+}
+
+function switchTab(el, tab) {
+  document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-sources').style.display = tab === 'sources' ? '' : 'none';
+  document.getElementById('panel-history').style.display = tab === 'history' ? '' : 'none';
+}
+
+function highlightSource(i) {
+  document.querySelectorAll('.source-card').forEach((c,idx) => {
+    c.classList.toggle('highlighted', idx === i);
+  });
+}
+
+const msgs = [
+  {
+    q: 'FAISS 和其他向量数据库相比有哪些优劣势？',
+    a: `<strong>FAISS 优势：</strong><br>
+① <strong>纯本地运行</strong>，无需网络请求，延迟极低（~毫秒级）<br>
+② Meta 开源，社区活跃，与 LangChain 深度集成<br>
+③ 支持 IndexFlatL2 / IVF / HNSW 等多种索引策略<br><br>
+<strong>FAISS 劣势：</strong><br>
+① 无持久化服务，重启需重新 load（需手动序列化）<br>
+② 不支持元数据过滤（不如 Weaviate / Qdrant）<br>
+③ 分布式扩展较弱，适合中小规模（<百万级向量）场景`,
+    sources: ['RAG技术综述 · P.28', 'LangChain官方文档 · P.103'],
+    time: '0.9s',
+    chunks: 4
+  },
+  {
+    q: 'LangGraph 相比直接用 LangChain 的 Chain 有什么优势？',
+    a: `<strong>LangGraph 核心优势：</strong><br><br>
+① <strong>有状态的流程控制</strong> — 基于 StateGraph，每个节点可读写共享状态，避免多步骤间的信息传递问题<br>
+② <strong>条件边（Conditional Edges）</strong> — 支持根据节点输出动态路由，例如检索质量不佳时触发 Query 重写循环<br>
+③ <strong>可视化调试</strong> — 流程图结构天然可视化，便于排查多步骤任务的问题节点<br>
+④ <strong>并行节点</strong> — 支持多个检索节点并行执行后合并结果`,
+    sources: ['LangChain官方文档 · P.201'],
+    time: '1.4s',
+    chunks: 2
+  }
+];
+
+let msgIdx = 0;
+let isSending = false;
+
+function sendMessage() {
+  if (isSending) return;
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text && msgIdx >= msgs.length) return;
+
+  const question = text || msgs[msgIdx].q;
+  input.value = '';
+  input.style.height = 'auto';
+
+  const history = document.getElementById('chat-history');
+
+  const userMsg = document.createElement('div');
+  userMsg.className = 'chat-msg user';
+  userMsg.innerHTML = `
+    <div class="msg-avatar human">胡</div>
+    <div class="msg-content">
+      <div class="msg-bubble human">${question}</div>
+      <div class="msg-time">${getTime()}</div>
+    </div>`;
+  history.appendChild(userMsg);
+
+  const typingMsg = document.createElement('div');
+  typingMsg.className = 'chat-msg';
+  typingMsg.id = 'typing-indicator';
+  typingMsg.innerHTML = `
+    <div class="msg-avatar ai"><i class="ti ti-robot"></i></div>
+    <div class="msg-content">
+      <div class="msg-bubble ai">
+        <div class="typing-dots">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      </div>
+    </div>`;
+  history.appendChild(typingMsg);
+  history.scrollTop = history.scrollHeight;
+
+  isSending = true;
+  const reply = msgIdx < msgs.length ? msgs[msgIdx] : msgs[0];
+  msgIdx++;
+
+  setTimeout(() => {
+    const indicator = document.getElementById('typing-indicator');
+    if (indicator) indicator.remove();
+
+    const sourcesHtml = reply.sources.map(s =>
+      `<span class="source-tag"><i class="ti ti-file-type-pdf"></i>${s}</span>`
+    ).join('');
+
+    const aiMsg = document.createElement('div');
+    aiMsg.className = 'chat-msg';
+    aiMsg.innerHTML = `
+      <div class="msg-avatar ai"><i class="ti ti-robot"></i></div>
+      <div class="msg-content">
+        <div class="msg-bubble ai">${reply.a}</div>
+        <div class="sources-chip">${sourcesHtml}</div>
+        <div class="answer-meta">
+          <span class="meta-tag"><i class="ti ti-clock"></i>${reply.time}</span>
+          <span class="meta-tag"><i class="ti ti-stack-2"></i>检索 ${reply.chunks} 块</span>
+          <span class="meta-tag" style="color:var(--green)"><i class="ti ti-check"></i>高置信度</span>
+        </div>
+        <div class="msg-time">${getTime()}</div>
+      </div>`;
+    history.appendChild(aiMsg);
+    history.scrollTop = history.scrollHeight;
+
+    addHistoryItem(question);
+    isSending = false;
+  }, 1400);
+
+  history.scrollTop = history.scrollHeight;
+}
+
+function addHistoryItem(q) {
+  const list = document.getElementById('history-list');
+  const item = document.createElement('div');
+  item.className = 'source-card';
+  item.style.cursor = 'pointer';
+  const short = q.length > 28 ? q.slice(0,28)+'…' : q;
+  item.innerHTML = `
+    <div style="font-size:12.5px;color:var(--txt);margin-bottom:4px">${short}</div>
+    <div style="font-size:11px;color:var(--txt3)">刚刚</div>`;
+  list.prepend(item);
+}
+
+function getTime() {
+  const now = new Date();
+  return `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+}
+
+function clearChat() {
+  const h = document.getElementById('chat-history');
+  const welcome = document.getElementById('welcome-msg');
+  h.innerHTML = '';
+  h.appendChild(welcome);
+  msgIdx = 0;
+}
+
+function simulateUpload() {
+  const bar = document.getElementById('prog-bar');
+  const text = document.getElementById('prog-text');
+  if (!bar) return;
+  let v = 67;
+  const t = setInterval(() => {
+    v += Math.random() * 8;
+    if (v >= 100) {
+      v = 100;
+      clearInterval(t);
+      bar.style.background = 'var(--green)';
+      text.style.color = 'var(--green)';
+      text.textContent = '100%';
+      const card = document.getElementById('processing-card');
+      if (card) {
+        card.querySelector('.status-badge').className = 'status-badge status-done';
+        card.querySelector('.status-badge').textContent = '已就绪';
+        card.querySelector('.progress-wrap').remove();
+      }
+    } else {
+      bar.style.width = Math.round(v)+'%';
+      text.textContent = Math.round(v)+'%';
+    }
+  }, 300);
+  goPage('upload');
+}
+</script>
+</body>
+</html>
